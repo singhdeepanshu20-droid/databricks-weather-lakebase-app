@@ -1,495 +1,317 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>News Search - Vector Similarity</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 2rem;
-        }
-        
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-        
-        .header {
-            text-align: center;
-            color: white;
-            margin-bottom: 2rem;
-        }
-        
-        .header h1 {
-            font-size: 2.5rem;
-            margin-bottom: 0.5rem;
-            font-weight: 700;
-        }
-        
-        .header p {
-            font-size: 1.1rem;
-            opacity: 0.9;
-        }
-        
-        .search-card {
-            background: white;
-            border-radius: 12px;
-            padding: 2rem;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
-            margin-bottom: 2rem;
-        }
-        
-        .search-form {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-        
-        .search-input-group {
-            display: flex;
-            gap: 1rem;
-            flex-wrap: wrap;
-        }
-        
-        .search-input {
-            flex: 1;
-            min-width: 300px;
-            padding: 1rem;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 1rem;
-            transition: border-color 0.3s;
-        }
-        
-        .search-input:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-        
-        .filter-group {
-            display: flex;
-            gap: 1rem;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-        
-        .filter-input {
-            padding: 0.75rem;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 0.95rem;
-        }
-        
-        .filter-input:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-        
-        .search-button {
-            padding: 1rem 2rem;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-        
-        .search-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
-        }
-        
-        .search-button:active {
-            transform: translateY(0);
-        }
-        
-        .search-button:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-            transform: none;
-        }
-        
-        .loading {
-            text-align: center;
-            padding: 2rem;
-            color: #667eea;
-            font-size: 1.1rem;
-        }
-        
-        .results-container {
-            margin-top: 2rem;
-        }
-        
-        .results-header {
-            background: white;
-            padding: 1.5rem;
-            border-radius: 12px;
-            margin-bottom: 1rem;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-        }
-        
-        .results-header h2 {
-            color: #333;
-            margin-bottom: 0.5rem;
-        }
-        
-        .results-count {
-            color: #667eea;
-            font-size: 0.95rem;
-        }
-        
-        .result-card {
-            background: white;
-            border-radius: 12px;
-            padding: 1.5rem;
-            margin-bottom: 1rem;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-        
-        .result-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 30px rgba(0, 0, 0, 0.12);
-        }
-        
-        .result-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: start;
-            margin-bottom: 1rem;
-            flex-wrap: wrap;
-            gap: 1rem;
-        }
-        
-        .result-title {
-            flex: 1;
-            min-width: 200px;
-        }
-        
-        .result-title h3 {
-            color: #333;
-            font-size: 1.2rem;
-            margin-bottom: 0.5rem;
-        }
-        
-        .result-meta {
-            display: flex;
-            gap: 1rem;
-            flex-wrap: wrap;
-            font-size: 0.85rem;
-            color: #666;
-        }
-        
-        .meta-item {
-            display: flex;
-            align-items: center;
-            gap: 0.3rem;
-        }
-        
-        .similarity-badge {
-            padding: 0.5rem 1rem;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border-radius: 20px;
-            font-weight: 600;
-            font-size: 0.9rem;
-        }
-        
-        .ticker-badge {
-            padding: 0.3rem 0.8rem;
-            background: #f0f0f0;
-            color: #333;
-            border-radius: 6px;
-            font-weight: 600;
-            font-size: 0.85rem;
-        }
-        
-        .sentiment-badge {
-            padding: 0.3rem 0.8rem;
-            border-radius: 6px;
-            font-weight: 600;
-            font-size: 0.85rem;
-        }
-        
-        .sentiment-positive {
-            background: #d4edda;
-            color: #155724;
-        }
-        
-        .sentiment-negative {
-            background: #f8d7da;
-            color: #721c24;
-        }
-        
-        .sentiment-neutral {
-            background: #e2e3e5;
-            color: #383d41;
-        }
-        
-        .result-content {
-            margin: 1rem 0;
-        }
-        
-        .chunk-text {
-            color: #444;
-            line-height: 1.6;
-            padding: 1rem;
-            background: #f8f9fa;
-            border-radius: 8px;
-            border-left: 4px solid #667eea;
-        }
-        
-        .article-description {
-            color: #666;
-            font-size: 0.95rem;
-            margin-top: 0.5rem;
-            font-style: italic;
-        }
-        
-        .result-footer {
-            margin-top: 1rem;
-            padding-top: 1rem;
-            border-top: 1px solid #e0e0e0;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 1rem;
-        }
-        
-        .publisher-info {
-            font-size: 0.85rem;
-            color: #666;
-        }
-        
-        .read-more {
-            padding: 0.5rem 1.5rem;
-            background: #667eea;
-            color: white;
-            text-decoration: none;
-            border-radius: 6px;
-            font-size: 0.9rem;
-            transition: background 0.2s;
-        }
-        
-        .read-more:hover {
-            background: #5568d3;
-        }
-        
-        .error {
-            background: #f8d7da;
-            color: #721c24;
-            padding: 1rem;
-            border-radius: 8px;
-            margin-top: 1rem;
-        }
-        
-        .no-results {
-            text-align: center;
-            padding: 3rem;
-            color: #666;
-        }
-        
-        .no-results h3 {
-            font-size: 1.5rem;
-            margin-bottom: 0.5rem;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather Search — Databricks Lakebase</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg: #0f1117;
+      --card: #1a1d27;
+      --border: #2a2d3a;
+      --text: #e8eaf0;
+      --muted: #8b92a8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #10b981;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a5f 0%, #0f2447 50%, #0f1117 100%);
+      padding: 40px 24px 36px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+    header .icon { font-size: 48px; margin-bottom: 12px; }
+    header h1 { font-size: 28px; font-weight: 700; }
+    header p  { color: var(--muted); margin-top: 8px; font-size: 14px; }
+
+    nav {
+      display: flex; justify-content: center; gap: 12px;
+      padding: 20px 24px; border-bottom: 1px solid var(--border);
+    }
+    nav a {
+      color: var(--muted); text-decoration: none; font-size: 14px;
+      font-weight: 500; padding: 8px 16px; border-radius: 8px; transition: all 0.15s;
+    }
+    nav a:hover, nav a.active { background: var(--accent); color: #fff; }
+
+    main { max-width: 860px; margin: 0 auto; padding: 32px 24px; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px; margin-bottom: 24px;
+    }
+    .card h2 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+    .card p.hint { color: var(--muted); font-size: 13px; margin-bottom: 20px; margin-top: 4px; line-height: 1.5; }
+
+    label {
+      display: block; font-size: 12px; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px;
+    }
+    input[type="text"] {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text); font-family: 'Inter', sans-serif;
+      font-size: 14px; padding: 10px 14px; transition: border-color 0.15s;
+    }
+    input[type="text"]:focus {
+      outline: none; border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+    }
+
+    .search-row { display: flex; gap: 12px; align-items: flex-end; margin-bottom: 0; }
+    .search-row .field { flex: 1; }
+    .field { margin-bottom: 0; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 20px; border: none; border-radius: 8px;
+      font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s; white-space: nowrap;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Suggested queries */
+    .suggested { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .chip {
+      background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.25);
+      color: #93c5fd; border-radius: 20px; font-size: 12px; font-weight: 500;
+      padding: 5px 12px; cursor: pointer; transition: all 0.15s;
+    }
+    .chip:hover { background: rgba(59,130,246,0.25); }
+
+    /* Results */
+    #results-section { display: none; }
+
+    .results-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .results-header h3 { font-size: 15px; font-weight: 600; }
+    .results-header .count { font-size: 13px; color: var(--muted); }
+
+    .result-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 18px; margin-bottom: 12px;
+      transition: border-color 0.15s;
+    }
+    .result-card:hover { border-color: var(--accent); }
+
+    .result-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 600;
+      padding: 2px 8px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .badge.alert    { background: rgba(239,68,68,0.15);  color: #f87171; }
+    .badge.forecast { background: rgba(59,130,246,0.15); color: #93c5fd; }
+
+    .similarity {
+      font-size: 12px; font-weight: 700; color: var(--success);
+      background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.2);
+      padding: 3px 10px; border-radius: 20px; white-space: nowrap;
+    }
+
+    .result-location { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .result-headline { font-size: 14px; font-weight: 600; margin-bottom: 8px; line-height: 1.4; }
+
+    .result-chunk {
+      font-size: 13px; color: var(--muted); line-height: 1.6;
+      border-left: 3px solid var(--border); padding-left: 12px;
+      max-height: 100px; overflow: hidden; position: relative;
+    }
+    .result-chunk.expanded { max-height: none; }
+    .expand-btn {
+      background: none; border: none; color: var(--accent); font-size: 12px;
+      font-weight: 600; cursor: pointer; padding: 4px 0; margin-top: 4px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .spinner {
+      display: inline-block; width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;
+      border-radius: 50%; animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-msg {
+      background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3);
+      color: #f87171; border-radius: 8px; padding: 14px; font-size: 13px; margin-top: 16px;
+    }
+
+    .empty-state { text-align: center; padding: 48px; color: var(--muted); }
+    .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>🔍 News Search</h1>
-            <p>Search ticker news using semantic vector similarity</p>
+  <header>
+    <div class="icon">🔍</div>
+    <h1>Weather Semantic Search</h1>
+    <p>Natural language search over NWS weather alerts and forecasts · Powered by pgvector + sentence-transformers</p>
+  </header>
+
+  <nav>
+    <a href="/">🏠 Home</a>
+    <a href="/search" class="active">🔍 Semantic Search</a>
+  </nav>
+
+  <main>
+    <!-- Search card -->
+    <div class="card">
+      <h2>Ask a weather question</h2>
+      <p class="hint">Search is powered by 384-dim vector embeddings stored in Lakebase. Results are ranked by cosine similarity.</p>
+
+      <div class="search-row">
+        <div class="field">
+          <label for="query">Search query</label>
+          <input type="text" id="query" placeholder="e.g. flash flood risk near rivers this weekend" autocomplete="off">
         </div>
-        
-        <div class="search-card">
-            <form class="search-form" id="searchForm">
-                <div class="search-input-group">
-                    <input 
-                        type="text" 
-                        id="queryInput" 
-                        class="search-input" 
-                        placeholder="Enter your search query... (e.g., 'What are the latest AI developments?')" 
-                        required
-                    >
-                </div>
-                <div class="filter-group">
-                    <label for="tickerFilter">Filter by ticker:</label>
-                    <input 
-                        type="text" 
-                        id="tickerFilter" 
-                        class="filter-input" 
-                        placeholder="AAPL" 
-                        style="width: 100px;"
-                    >
-                    <label for="limitInput">Results:</label>
-                    <input 
-                        type="number" 
-                        id="limitInput" 
-                        class="filter-input" 
-                        value="10" 
-                        min="1" 
-                        max="50" 
-                        style="width: 80px;"
-                    >
-                    <button type="submit" class="search-button" id="searchButton">
-                        Search
-                    </button>
-                </div>
-            </form>
+        <div class="field" style="max-width:100px">
+          <label for="top-k">Results</label>
+          <input type="text" id="top-k" value="5" style="text-align:center">
         </div>
-        
-        <div id="loadingIndicator" class="loading" style="display: none;">
-            🔄 Searching...
-        </div>
-        
-        <div id="errorContainer" style="display: none;" class="error"></div>
-        
-        <div id="resultsContainer" class="results-container" style="display: none;"></div>
+        <button class="btn btn-primary" id="search-btn" onclick="doSearch()">
+          <span id="search-btn-text">Search</span>
+        </button>
+      </div>
+
+      <div class="suggested">
+        <span class="chip" onclick="setQuery('flash flood risk near rivers')">flash flood risk near rivers</span>
+        <span class="chip" onclick="setQuery('severe thunderstorm warnings midwest')">severe thunderstorms midwest</span>
+        <span class="chip" onclick="setQuery('high wind advisory coastal areas')">high wind advisory coastal</span>
+        <span class="chip" onclick="setQuery('heat wave temperature records')">heat wave temperature records</span>
+        <span class="chip" onclick="setQuery('winter storm snow accumulation')">winter storm snow</span>
+        <span class="chip" onclick="setQuery('tornado watch this evening')">tornado watch this evening</span>
+      </div>
+
+      <div id="error-msg" style="display:none"></div>
     </div>
-    
-    <script>
-        const form = document.getElementById('searchForm');
-        const queryInput = document.getElementById('queryInput');
-        const tickerFilter = document.getElementById('tickerFilter');
-        const limitInput = document.getElementById('limitInput');
-        const searchButton = document.getElementById('searchButton');
-        const loadingIndicator = document.getElementById('loadingIndicator');
-        const errorContainer = document.getElementById('errorContainer');
-        const resultsContainer = document.getElementById('resultsContainer');
-        
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            
-            const query = queryInput.value.trim();
-            if (!query) return;
-            
-            // Show loading state
-            searchButton.disabled = true;
-            loadingIndicator.style.display = 'block';
-            errorContainer.style.display = 'none';
-            resultsContainer.style.display = 'none';
-            
-            try {
-                const response = await fetch('/api/search', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        query: query,
-                        limit: parseInt(limitInput.value),
-                        ticker: tickerFilter.value.trim().toUpperCase()
-                    })
-                });
-                
-                if (!response.ok) {
-                    const errorData = await response.json();
-                    throw new Error(errorData.error || 'Search failed');
-                }
-                
-                const data = await response.json();
-                displayResults(data);
-                
-            } catch (error) {
-                errorContainer.textContent = `Error: ${error.message}`;
-                errorContainer.style.display = 'block';
-            } finally {
-                searchButton.disabled = false;
-                loadingIndicator.style.display = 'none';
-            }
+
+    <!-- Results -->
+    <div id="results-section">
+      <div class="results-header">
+        <h3 id="results-title">Results</h3>
+        <span class="count" id="results-count"></span>
+      </div>
+      <div id="results-list"></div>
+    </div>
+  </main>
+
+  <script>
+    function setQuery(q) {
+      document.getElementById('query').value = q;
+      document.getElementById('query').focus();
+    }
+
+    document.getElementById('query').addEventListener('keydown', e => {
+      if (e.key === 'Enter') doSearch();
+    });
+
+    async function doSearch() {
+      const query   = document.getElementById('query').value.trim();
+      const topK    = parseInt(document.getElementById('top-k').value) || 5;
+      const btn     = document.getElementById('search-btn');
+      const btnText = document.getElementById('search-btn-text');
+      const errEl   = document.getElementById('error-msg');
+      const section = document.getElementById('results-section');
+
+      if (!query) { document.getElementById('query').focus(); return; }
+
+      btn.disabled = true;
+      btnText.innerHTML = '<span class="spinner"></span>';
+      errEl.style.display = 'none';
+      section.style.display = 'none';
+
+      try {
+        const resp = await fetch('/weather/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query, top_k: topK }),
         });
-        
-        function displayResults(data) {
-            if (!data.results || data.results.length === 0) {
-                resultsContainer.innerHTML = `
-                    <div class="no-results">
-                        <h3>No results found</h3>
-                        <p>Try a different search query or remove the ticker filter</p>
-                    </div>
-                `;
-                resultsContainer.style.display = 'block';
-                return;
-            }
-            
-            let html = `
-                <div class="results-header">
-                    <h2>Search Results</h2>
-                    <p class="results-count">Found ${data.count} relevant chunks for: "${data.query}"</p>
-                </div>
-            `;
-            
-            data.results.forEach((result, index) => {
-                const similarity = (result.similarity * 100).toFixed(1);
-                const article = result.article || {};
-                const sentiment = article.sentiment ? article.sentiment.toLowerCase() : 'neutral';
-                const sentimentClass = `sentiment-${sentiment}`;
-                const publishedDate = article.published_utc ? new Date(article.published_utc).toLocaleDateString() : 'Unknown date';
-                
-                html += `
-                    <div class="result-card">
-                        <div class="result-header">
-                            <div class="result-title">
-                                <h3>${article.title || 'Untitled Article'}</h3>
-                                <div class="result-meta">
-                                    <span class="meta-item">
-                                        <span class="ticker-badge">${result.ticker}</span>
-                                    </span>
-                                    ${article.sentiment ? `
-                                        <span class="meta-item">
-                                            <span class="sentiment-badge ${sentimentClass}">${article.sentiment}</span>
-                                        </span>
-                                    ` : ''}
-                                    <span class="meta-item">📅 ${publishedDate}</span>
-                                    <span class="meta-item">📄 Chunk ${result.chunk_index + 1}</span>
-                                </div>
-                            </div>
-                            <div class="similarity-badge">
-                                ${similarity}% match
-                            </div>
-                        </div>
-                        
-                        <div class="result-content">
-                            <div class="chunk-text">
-                                ${result.chunk_text}
-                            </div>
-                            ${article.description ? `
-                                <div class="article-description">
-                                    ${article.description}
-                                </div>
-                            ` : ''}
-                        </div>
-                        
-                        <div class="result-footer">
-                            <div class="publisher-info">
-                                ${article.publisher ? `📰 ${article.publisher}` : ''}
-                            </div>
-                            ${article.url ? `
-                                <a href="${article.url}" target="_blank" class="read-more">
-                                    Read Full Article →
-                                </a>
-                            ` : ''}
-                        </div>
-                    </div>
-                `;
-            });
-            
-            resultsContainer.innerHTML = html;
-            resultsContainer.style.display = 'block';
+        const data = await resp.json();
+
+        if (!resp.ok) {
+          errEl.className = 'error-msg';
+          errEl.style.display = 'block';
+          errEl.textContent = '❌ ' + (data.error || resp.statusText);
+          return;
         }
-    </script>
+
+        renderResults(query, data);
+      } catch (e) {
+        errEl.className = 'error-msg';
+        errEl.style.display = 'block';
+        errEl.textContent = '❌ Request failed: ' + e;
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = 'Search';
+      }
+    }
+
+    function renderResults(query, data) {
+      const section  = document.getElementById('results-section');
+      const title    = document.getElementById('results-title');
+      const countEl  = document.getElementById('results-count');
+      const listEl   = document.getElementById('results-list');
+
+      section.style.display = 'block';
+      title.textContent = `Results for "${query}"`;
+      const results = data.results || [];
+      countEl.textContent = `${results.length} result${results.length !== 1 ? 's' : ''}`;
+
+      if (results.length === 0) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">🔭</div>
+            <p>No similar weather documents found.<br>Try syncing more data from the home page first.</p>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = results.map((r, i) => {
+        const sim  = typeof r.similarity === 'number' ? (r.similarity * 100).toFixed(1) + '%' : '—';
+        const type = (r.source_type || 'forecast').toLowerCase();
+        const chunk = escHtml(r.chunk_text || r.narrative_text || '');
+        return `
+          <div class="result-card">
+            <div class="result-top">
+              <div class="badges">
+                <span class="badge ${type}">${type}</span>
+              </div>
+              <span class="similarity">⚡ ${sim} match</span>
+            </div>
+            <div class="result-location">📍 ${escHtml(r.location || '—')}</div>
+            <div class="result-headline">${escHtml(r.headline || 'Forecast')}</div>
+            <div class="result-chunk" id="chunk-${i}">${chunk}</div>
+            <button class="expand-btn" onclick="toggleChunk(${i}, this)">Show more ▼</button>
+          </div>`;
+      }).join('');
+    }
+
+    function toggleChunk(i, btn) {
+      const el = document.getElementById('chunk-' + i);
+      const expanded = el.classList.toggle('expanded');
+      btn.textContent = expanded ? 'Show less ▲' : 'Show more ▼';
+    }
+
+    function escHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+  </script>
 </body>
 </html>
